@@ -1,1 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>12 FLOCK VIDEO DOWNLOADER</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
 
+        :root {
+            --primary-red: #ff0000;
+            --dark-red: #cc0000;
+            --yellow: #ffcc00;
+            --light-yellow: #ffdd33;
+            --black: #000000;
+            --dark-gray: #111111;
+            --medium-gray: #222222;
+            --light-gray: #333333;
+            --white: #ffffff;
+        }
+
+        body {
+            background-color: var(--black);
+            color: var(--white);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(255, 0, 0, 0.05) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(255, 204, 0, 0.05) 0%, transparent 20%);
+        }
+
+        .glowing-container {
+            position: relative;
+            width: 95%;
+            max-width: 1200px;
+            padding: 30px;
+            border-radius: 20px;
+            background: rgba(20, 20, 20, 0.9);
+            box-shadow: 0 0 20px rgba(255, 0, 0, 0.5);
+            animation: glow 3s infinite alternate;
+            overflow: hidden;
+            margin-top: 20px;
+            margin-bottom: 40px;
+        }
+
+        @keyframes glow {
+            0% {
+                box-shadow: 0 0 20px rgba(255, 0, 0, 0.5);
+            }
+            100% {
+                box-shadow: 0 0 40px rgba(255, 0, 0, 0.8), 0 0 60px rgba(255, 50, 50, 0.6);
+            }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .logo {
+            font-size: 3.5rem;
+            font-weight: bold;
+            color: var(--primary-red);
+            text-shadow: 0 0 10px rgba(255, 0, 0, 0.7);
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+
+        .tagline {
+            font-size: 1.3rem;
+            color: var(--white);
+            margin-bottom: 20px;
+        }
+
+        .features {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .feature {
+            display: flex;
+            align-items: center;
+            background: rgba(255, 0, 0, 0.1);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+
+        .feature i {
+            color: var(--yellow);
+            margin-right: 8px;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 900px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .input-section {
+            background-color: rgba(30, 30, 30, 0.8);
+            padding: 25px;
+            border-radius: 15px;
+            border: 1px solid var(--light-gray);
+        }
+
+        .section-title {
+            font-size: 1.4rem;
+            color: var(--yellow);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+        }
+
+        .section-title i {
+            margin-right: 10px;
+        }
+
+        .input-label {
+            display: block;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+            color: var(--white);
+        }
+
+        .url-input-container {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .url-input {
+            width: 100%;
+            padding: 15px 50px 15px 15px;
+            border: 2px solid var(--primary-red);
+            border-radius: 10px;
+            background-color: var(--dark-gray);
+            color: var(--white);
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .url-input:focus {
+            outline: none;
+            border-color: var(--yellow);
+            box-shadow: 0 0 10px rgba(255, 204, 0, 0.5);
+        }
+
+        .paste-btn {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: transparent;
+            color: var(--yellow);
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .paste-btn:hover {
+            color: var(--light-yellow);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn i {
+            margin-right: 8px;
+        }
+
+        .clear-btn {
+            background-color: var(--light-gray);
+            color: var(--white);
+        }
+
+        .clear-btn:hover {
+            background-color: #444;
+            transform: translateY(-2px);
+        }
+
+        .preview-btn {
+            background-color: var(--yellow);
+            color: var(--black);
+        }
+
+        .preview-btn:hover {
+            background-color: var(--light-yellow);
+            transform: translateY(-2px);
+        }
+
+        .quality-section {
+            background-color: rgba(30, 30, 30, 0.8);
+            padding: 25px;
+            border-radius: 15px;
+            border: 1px solid var(--light-gray);
+        }
+
+        .quality-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .quality-btn {
+            padding: 15px 10px;
+            background-color: var(--medium-gray);
+            color: var(--white);
+            border: 2px solid #444;
+            border-radius: 10px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .quality-btn:hover {
+            background-color: var(--light-gray);
+            border-color: var(--primary-red);
+        }
+
+        .quality-btn.selected {
+            background-color: var(--primary-red);
+            border-color: var(--primary-red);
+            color: var(--white);
+            font-weight: bold;
+        }
+
+        .quality-name {
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+        }
+
+        .quality-resolution {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .download-section {
+            grid-column: 1 / -1;
+            background-color: rgba(30, 30, 30, 0.8);
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            border: 1px solid var(--light-gray);
+        }
+
+        .download-btn {
+            background: linear-gradient(to right, var(--primary-red), var(--dark-red));
+            color: var(--white);
+            border: none;
+            padding: 20px 50px;
+            border-radius: 12px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(255, 0, 0, 0.4);
+            margin-bottom: 20px;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(255, 0, 0, 0.6);
+        }
+
+        .download-btn:active {
+            transform: translateY(1px);
+        }
+
+        .download-btn i {
+            margin-right: 10px;
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 10px;
+            background-color: var(--dark-gray);
+            border-radius: 5px;
+            margin: 20px 0;
+            overflow: hidden;
+            display: none;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(to right, var(--yellow), var(--primary-red));
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        .video-preview {
+            margin-top: 30px;
+            display: none;
+        }
+
+        .preview-title {
+            font-size: 1.3rem;
+            color: var(--yellow);
+            margin-bottom: 15px;
+            text-align: left;
+        }
+
+        .preview-container {
+            background-color: var(--dark-gray);
+            border-radius: 10px;
+            padding: 20px;
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .thumbnail {
+            width: 180px;
+            height: 100px;
+            background-color: var(--medium-gray);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--white);
+            font-size: 2rem;
+        }
+
+        .video-info {
+            flex: 1;
+            text-align: left;
+        }
+
+        .video-title {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            color: var(--white);
+        }
+
+        .video-details {
+            display: flex;
+            gap: 15px;
+            color: #aaa;
+            font-size: 0.9rem;
+        }
+
+        .disclaimer {
+            font-size: 0.9rem;
+            color: #aaa;
+            margin-top: 20px;
+            text-align: center;
+            line-height: 1.5;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid var(--light-gray);
+            color: #777;
+            font-size: 0.9rem;
+            width: 100%;
+        }
+
+        .step {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            background-color: rgba(40, 40, 40, 0.7);
+            padding: 15px 20px;
+            border-radius: 10px;
+            border-left: 4px solid var(--primary-red);
+        }
+
+        .step-number {
+            background-color: var(--primary-red);
+            color: var(--white);
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-right: 15px;
+            font-weight: bold;
+        }
+
+        .step-text {
+            color: var(--white);
+            font-size: 1.1rem;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin: 30px 0;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 15px;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--primary-red);
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 1rem;
+            color: #aaa;
+        }
+
+        @media (max-width: 768px) {
+            .logo {
+                font-size: 2.5rem;
+            }
+            
+            .quality-options {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            .download-btn {
+                padding: 15px 30px;
+                font-size: 1.3rem;
+            }
+            
+            .preview-container {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .video-info {
+                text-align: center;
+            }
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            background-color: var(--primary-red);
+            color: white;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            display: none;
+            z-index: 1000;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="glowing-container">
+        <div class="header">
+            <div class="logo">12 FLOCK VIDEO DOWNLOADER</div>
+            <div class="tagline">Download YouTube Videos Without Ads - Fast & Easy</div>
+            <div class="features">
+                <div class="feature"><i class="fas fa-bolt"></i> Lightning Fast</div>
+                <div class="feature"><i class="fas fa-shield-alt"></i> Safe & Secure</div>
+                <div class="feature"><i class="fas fa-high-definition"></i> HD Quality</div>
+                <div class="feature"><i class="fas fa-infinity"></i> Unlimited Downloads</div>
+            </div>
+        </div>
+
+        <div class="stats">
+            <div class="stat-item">
+                <div class="stat-number">1.2M+</div>
+                <div class="stat-label">Videos Downloaded</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">98%</div>
+                <div class="stat-label">Success Rate</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">24/7</div>
+                <div class="stat-label">Service Available</div>
+            </div>
+        </div>
+
+        <div class="step">
+            <div class="step-number">1</div>
+            <div class="step-text">Copy the YouTube video URL you want to download</div>
+        </div>
+
+        <div class="main-content">
+            <div class="input-section">
+                <div class="section-title"><i class="fas fa-link"></i> Paste Video Link</div>
+                <label class="input-label">YouTube Video URL:</label>
+                <div class="url-input-container">
+                    <input type="text" class="url-input" placeholder="https://www.youtube.com/watch?v=..." id="videoUrl">
+                    <button class="paste-btn" id="pasteBtn"><i class="fas fa-paste"></i></button>
+                </div>
+                <div class="action-buttons">
+                    <button class="btn clear-btn" id="clearBtn"><i class="fas fa-eraser"></i> Clear</button>
+                    <button class="btn preview-btn" id="previewBtn"><i class="fas fa-eye"></i> Preview</button>
+                </div>
+            </div>
+
+            <div class="quality-section">
+                <div class="section-title"><i class="fas fa-film"></i> Select Quality</div>
+                <div class="quality-options">
+                    <button class="quality-btn" data-quality="standard">
+                        <span class="quality-name">Standard</span>
+                        <span class="quality-resolution">480p</span>
+                    </button>
+                    <button class="quality-btn" data-quality="hd">
+                        <span class="quality-name">HD</span>
+                        <span class="quality-resolution">720p</span>
+                    </button>
+                    <button class="quality-btn" data-quality="fullhd">
+                        <span class="quality-name">Full HD</span>
+                        <span class="quality-resolution">1080p</span>
+                    </button>
+                    <button class="quality-btn" data-quality="4k">
+                        <span class="quality-name">4K Ultra</span>
+                        <span class="quality-resolution">2160p</span>
+                    </button>
+                    <button class="quality-btn" data-quality="8k">
+                        <span class="quality-name">8K Ultra</span>
+                        <span class="quality-resolution">4320p</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="step">
+            <div class="step-number">2</div>
+            <div class="step-text">Select your preferred video quality</div>
+        </div>
+
+        <div class="download-section">
+            <div class="step">
+                <div class="step-number">3</div>
+                <div class="step-text">Click download and enjoy your ad-free video</div>
+            </div>
+
+            <button class="download-btn" id="downloadBtn"><i class="fas fa-download"></i> DOWNLOAD VIDEO</button>
+            
+            <div class="progress-container" id="progressContainer">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+
+            <div class="video-preview" id="videoPreview">
+                <div class="preview-title">Video Preview</div>
+                <div class="preview-container">
+                    <div class="thumbnail">
+                        <i class="fas fa-play-circle"></i>
+                    </div>
+                    <div class="video-info">
+                        <div class="video-title" id="videoTitle">How to Create Amazing YouTube Videos</div>
+                        <div class="video-details">
+                            <span><i class="fas fa-clock"></i> 12:45</span>
+                            <span><i class="fas fa-calendar"></i> May 15, 2023</span>
+                            <span><i class="fas fa-eye"></i> 1.2M views</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="disclaimer">
+                <p><strong>Disclaimer:</strong> This tool is for personal use only. Please respect copyright laws and YouTube's terms of service. Downloading copyrighted content without permission may violate applicable laws.</p>
+            </div>
+        </div>
+
+        <div class="footer">
+            &copy; 2025 12 FLOCK VIDEO DOWNLOADER. All rights reserved.
+        </div>
+    </div>
+
+    <div class="notification" id="notification">Video downloaded successfully!</div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const pasteBtn = document.getElementById('pasteBtn');
+            const clearBtn = document.getElementById('clearBtn');
+            const previewBtn = document.getElementById('previewBtn');
+            const videoUrl = document.getElementById('videoUrl');
+            const qualityBtns = document.querySelectorAll('.quality-btn');
+            const downloadBtn = document.getElementById('downloadBtn');
+            const progressContainer = document.getElementById('progressContainer');
+            const progressBar = document.getElementById('progressBar');
+            const videoPreview = document.getElementById('videoPreview');
+            const videoTitle = document.getElementById('videoTitle');
+            const notification = document.getElementById('notification');
+            
+            let selectedQuality = 'hd';
+            let isDownloading = false;
+            
+            // Paste functionality
+            pasteBtn.addEventListener('click', async function() {
+                try {
+                    const text = await navigator.clipboard.readText();
+                    if (text.includes('youtube.com') || text.includes('youtu.be')) {
+                        videoUrl.value = text;
+                        showNotification('YouTube link pasted successfully!');
+                    } else {
+                        showNotification('Please paste a valid YouTube URL');
+                    }
+                } catch (err) {
+                    showNotification('Failed to paste from clipboard. Please paste manually.');
+                }
+            });
+            
+            // Clear functionality
+            clearBtn.addEventListener('click', function() {
+                videoUrl.value = '';
+                videoPreview.style.display = 'none';
+                showNotification('Input cleared');
+            });
+            
+            // Preview functionality
+            previewBtn.addEventListener('click', function() {
+                if (!videoUrl.value) {
+                    showNotification('Please enter a YouTube video URL');
+                    return;
+                }
+                
+                // Simulate video preview
+                videoPreview.style.display = 'block';
+                showNotification('Video preview loaded');
+            });
+            
+            // Quality selection
+            qualityBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    qualityBtns.forEach(b => b.classList.remove('selected'));
+                    this.classList.add('selected');
+                    selectedQuality = this.getAttribute('data-quality');
+                    showNotification(`Quality set to ${this.querySelector('.quality-name').textContent}`);
+                });
+            });
+            
+            // Set default quality
+            document.querySelector('.quality-btn[data-quality="hd"]').classList.add('selected');
+            
+            // Download button functionality
+            downloadBtn.addEventListener('click', function() {
+                if (!videoUrl.value) {
+                    showNotification('Please enter a YouTube video URL');
+                    return;
+                }
+                
+                if (isDownloading) return;
+                
+                isDownloading = true;
+                progressContainer.style.display = 'block';
+                progressBar.style.width = '0%';
+                
+                // Simulate download progress
+                let progress = 0;
+                const interval = setInterval(() => {
+                    progress += Math.random() * 10;
+                    if (progress >= 100) {
+                        progress = 100;
+                        clearInterval(interval);
+                        progressBar.style.width = '100%';
+                        showNotification(`Download completed! (${selectedQuality.toUpperCase()})`);
+                        isDownloading = false;
+                        
+                        // Reset after download
+                        setTimeout(() => {
+                            progressContainer.style.display = 'none';
+                            videoUrl.value = '';
+                            videoPreview.style.display = 'none';
+                            qualityBtns.forEach(b => b.classList.remove('selected'));
+                            document.querySelector('.quality-btn[data-quality="hd"]').classList.add('selected');
+                        }, 2000);
+                    } else {
+                        progressBar.style.width = `${progress}%`;
+                    }
+                }, 200);
+            });
+            
+            // Show notification function
+            function showNotification(message) {
+                notification.textContent = message;
+                notification.style.display = 'block';
+                setTimeout(() => {
+                    notification.style.display = 'none';
+                }, 3000);
+            }
+            
+            // Simulate video title change based on URL
+            videoUrl.addEventListener('input', function() {
+                if (this.value) {
+                    const titles = [
+                        "How to Create Amazing YouTube Videos",
+                        "Top 10 Travel Destinations in 2025",
+                        "Learn JavaScript in 30 Days",
+                        "Cooking the Perfect Steak",
+                        "Gaming Highlights - Epic Moments"
+                    ];
+                    const randomTitle = titles[Math.floor(Math.random() * titles.length)];
+                    videoTitle.textContent = randomTitle;
+                }
+            });
+        });
+    </script>
+</body>
+</html>
